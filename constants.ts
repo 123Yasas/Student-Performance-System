@@ -2,10 +2,9 @@
 import { User, UserRole, Student, SubjectPerformance, SemesterPerformance } from './types';
 
 export const USERS: User[] = [
-  { id: 'user1', name: 'Yasaswini (Student)', role: UserRole.STUDENT, studentId: 'stu1' },
-  { id: 'user2', name: 'Suresh (Admin)', role: UserRole.ADMIN },
-  { id: 'user3', name: 'Ramesh (Super Admin)', role: UserRole.SUPER_ADMIN },
-  { id: 'user4', name: 'Sujith (Student)', role: UserRole.STUDENT, studentId: 'stu2' },
+  { id: 'user1', name: 'Student', role: UserRole.STUDENT, studentId: 'stu1' },
+  { id: 'user2', name: 'Admin', role: UserRole.ADMIN },
+  { id: 'user3', name: 'Super Admin', role: UserRole.SUPER_ADMIN },
 ];
 
 export const DEPARTMENTS = ['CSE', 'ECE', 'MECH', 'CIVIL'];

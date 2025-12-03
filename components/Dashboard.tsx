@@ -36,7 +36,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, studentData, allStudents, o
               <h1 className="text-xl font-bold text-white">
                 Student Performance Dashboard
               </h1>
-              <p className="text-sm text-slate-400">Welcome, {user.name}</p>
+              <p className="text-sm text-slate-400">Welcome, {studentData ? studentData.name : user.name}</p>
             </div>
             <button
               onClick={onLogout}

@@ -27,7 +27,7 @@ const Login: React.FC<LoginProps> = ({ users, onLogin }) => {
         <form onSubmit={handleLogin}>
           <div className="mb-6">
             <label htmlFor="user-select" className="block mb-2 text-sm font-medium text-slate-300">
-              Select User / Role
+              Select Role
             </label>
             <select
               id="user-select"
