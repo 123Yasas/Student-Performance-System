@@ -1,0 +1,5 @@
+{
+  "name": "Student Performance & Leaderboard System",
+  "description": "A comprehensive system to analyze student academic performance, manage records, and generate leaderboards. It provides role-based access for students, admins, and super admins to view and manage academic data across multiple semesters, departments, and subjects.",
+  "requestFramePermissions": []
+}
