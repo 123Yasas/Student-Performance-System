@@ -10,16 +10,17 @@ interface DashboardProps {
   user: User;
   studentData: Student | null;
   allStudents: Student[];
+  onUpdateStudent: (student: Student) => void;
   onLogout: () => void;
 }
 
-const Dashboard: React.FC<DashboardProps> = ({ user, studentData, allStudents, onLogout }) => {
+const Dashboard: React.FC<DashboardProps> = ({ user, studentData, allStudents, onUpdateStudent, onLogout }) => {
   const renderContent = () => {
     switch (user.role) {
       case UserRole.STUDENT:
         return studentData ? <StudentView student={studentData} allStudents={allStudents} /> : <div>Loading student data...</div>;
       case UserRole.ADMIN:
-        return <AdminView students={allStudents} />;
+        return <AdminView students={allStudents} onUpdateStudent={onUpdateStudent} />;
       case UserRole.SUPER_ADMIN:
         return <SuperAdminView students={allStudents} />;
       default:
@@ -34,7 +35,7 @@ const Dashboard: React.FC<DashboardProps> = ({ user, studentData, allStudents, o
           <div className="flex items-center justify-between h-16">
             <div>
               <h1 className="text-xl font-bold text-white">
-                Student Performance Dashboard
+                Performance Dashboard
               </h1>
               <p className="text-sm text-slate-400">Welcome, {studentData ? studentData.name : user.name}</p>
             </div>

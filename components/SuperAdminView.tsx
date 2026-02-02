@@ -34,7 +34,6 @@ const calculateToppers = (students: Student[], department?: string, subjectId?: 
                 score = count > 0 ? (totalMarks / (count*3)) : 0;
                 relevantInfo = `Avg: ${score.toFixed(2)}`;
             } else {
-                // FIX: Replaced .at(-1) with bracket notation for compatibility.
                 score = student.performance[student.performance.length - 1]?.cgpa || 0;
                 relevantInfo = `CGPA: ${score.toFixed(2)}`;
             }
@@ -47,21 +46,27 @@ const calculateToppers = (students: Student[], department?: string, subjectId?: 
 };
 
 const Leaderboard: React.FC<{ title: string, toppers: Topper[], icon: React.ReactNode }> = ({ title, toppers, icon }) => (
-    <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden">
-        <h3 className="text-lg font-bold p-4 border-b border-slate-700 flex items-center gap-3 text-white">{icon} {title}</h3>
-        <ul className="divide-y divide-slate-700">
+    <div className="bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-lg flex flex-col h-full">
+        <h3 className="text-lg font-bold p-4 border-b border-slate-700 flex items-center gap-3 text-white bg-slate-700/30">
+          {icon} 
+          <span className="truncate">{title}</span>
+        </h3>
+        <ul className="divide-y divide-slate-700 flex-1 overflow-y-auto max-h-[500px]">
             {toppers.length > 0 ? toppers.map(topper => (
-                <li key={topper.id} className="flex items-center justify-between p-4 hover:bg-slate-700/50">
+                <li key={topper.id} className="flex items-center justify-between p-4 hover:bg-slate-700/50 transition-colors animate-in slide-in-from-right-2 duration-300">
                     <div className="flex items-center gap-4">
-                        <span className={`font-bold text-lg w-8 text-center ${topper.rank <= 3 ? 'text-yellow-400' : ''}`}>{topper.rank}</span>
+                        <span className={`font-black text-xl w-8 text-center ${topper.rank === 1 ? 'text-yellow-400' : topper.rank === 2 ? 'text-slate-300' : topper.rank === 3 ? 'text-orange-400' : 'text-slate-600'}`}>{topper.rank}</span>
                         <div>
-                            <p className="font-semibold text-white">{topper.name}</p>
-                            <p className="text-sm text-slate-400">{topper.department} - Year {topper.year}</p>
+                            <p className="font-semibold text-white truncate max-w-[120px] sm:max-w-none">{topper.name}</p>
+                            <p className="text-xs text-slate-500 uppercase tracking-tighter">{topper.department} • {topper.registerNumber}</p>
                         </div>
                     </div>
-                    <span className="font-bold text-green-400">{topper.relevantInfo}</span>
+                    <div className="text-right">
+                      <span className="font-bold text-green-400 text-sm sm:text-base">{topper.relevantInfo}</span>
+                      <p className="text-[10px] text-slate-500 uppercase">Current Top</p>
+                    </div>
                 </li>
-            )) : <p className="p-4 text-slate-400">No data available.</p>}
+            )) : <li className="p-8 text-center text-slate-500 italic">No academic data available for this category.</li>}
         </ul>
     </div>
 );
@@ -74,34 +79,43 @@ const SuperAdminView: React.FC<SuperAdminViewProps> = ({ students }) => {
     const departmentToppers = useMemo(() => calculateToppers(students, selectedDept), [students, selectedDept]);
     const subjectToppers = useMemo(() => calculateToppers(students, undefined, selectedSubject), [students, selectedSubject]);
 
-    const availableSubjects = Object.values(SUBJECTS).flat();
+    const availableSubjects = useMemo(() => Object.values(SUBJECTS).flat(), []);
     
     return (
-        <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6">
-            <div className="lg:col-span-1 xl:col-span-1">
-                <Leaderboard title="College Toppers" toppers={collegeToppers} icon={<Star className="w-6 h-6 text-yellow-400" />} />
-            </div>
-
-            <div className="lg:col-span-1 xl:col-span-1 space-y-6">
-                <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
-                    <label htmlFor="dept-select" className="text-sm font-medium text-slate-300 mb-2 block">Select Department</label>
-                    <select id="dept-select" value={selectedDept} onChange={e => setSelectedDept(e.target.value)}
-                        className="w-full bg-slate-700 p-2 rounded-md">
-                        {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
-                    </select>
+        <div className="space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div className="space-y-4">
+                    <div className="bg-blue-600/10 border border-blue-500/20 p-4 rounded-xl flex items-center gap-3">
+                      <Award className="w-8 h-8 text-blue-400" />
+                      <div>
+                        <h4 className="font-bold text-white text-sm">Overall Excellence</h4>
+                        <p className="text-xs text-slate-400">Tracking top performance across the entire college.</p>
+                      </div>
+                    </div>
+                    <Leaderboard title="College Leaderboard" toppers={collegeToppers} icon={<Star className="w-6 h-6 text-yellow-400" />} />
                 </div>
-                <Leaderboard title={`${selectedDept} Department Toppers`} toppers={departmentToppers} icon={<Building className="w-6 h-6 text-blue-400" />}/>
-            </div>
 
-            <div className="lg:col-span-2 xl:col-span-1 space-y-6">
-                <div className="bg-slate-800 rounded-xl border border-slate-700 p-4">
-                    <label htmlFor="subject-select" className="text-sm font-medium text-slate-300 mb-2 block">Select Subject</label>
-                    <select id="subject-select" value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}
-                        className="w-full bg-slate-700 p-2 rounded-md">
-                        {availableSubjects.map(s => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
-                    </select>
+                <div className="space-y-4">
+                    <div className="bg-slate-800 rounded-xl border border-slate-700 p-4 shadow-md">
+                        <label htmlFor="dept-select" className="text-xs font-bold text-slate-500 uppercase mb-2 block tracking-widest">Select Department</label>
+                        <select id="dept-select" value={selectedDept} onChange={e => setSelectedDept(e.target.value)}
+                            className="w-full bg-slate-700 border border-slate-600 p-2.5 rounded-lg text-white font-semibold outline-none focus:ring-2 focus:ring-blue-500">
+                            {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
+                        </select>
+                    </div>
+                    <Leaderboard title={`${selectedDept} Leaders`} toppers={departmentToppers} icon={<Building className="w-6 h-6 text-blue-400" />}/>
                 </div>
-                <Leaderboard title={`Subject Toppers (${availableSubjects.find(s=>s.id === selectedSubject)?.name})`} toppers={subjectToppers} icon={<Book className="w-6 h-6 text-green-400" />} />
+
+                <div className="space-y-4">
+                    <div className="bg-slate-800 rounded-xl border border-slate-700 p-4 shadow-md">
+                        <label htmlFor="subject-select" className="text-xs font-bold text-slate-500 uppercase mb-2 block tracking-widest">Select Subject Performance</label>
+                        <select id="subject-select" value={selectedSubject} onChange={e => setSelectedSubject(e.target.value)}
+                            className="w-full bg-slate-700 border border-slate-600 p-2.5 rounded-lg text-white font-semibold outline-none focus:ring-2 focus:ring-green-500">
+                            {availableSubjects.map(s => <option key={s.id} value={s.id}>{s.name} ({s.code})</option>)}
+                        </select>
+                    </div>
+                    <Leaderboard title="Subject Mastery" toppers={subjectToppers} icon={<Book className="w-6 h-6 text-green-400" />} />
+                </div>
             </div>
         </div>
     );

@@ -9,6 +9,7 @@ export interface User {
   id: string;
   name: string;
   role: UserRole;
+  password?: string;
   studentId?: string;
 }
 
@@ -23,6 +24,7 @@ export interface SubjectPerformance {
   subjectName: string;
   subjectCode: string;
   marks: Mark;
+  grade: string;
 }
 
 export interface SemesterPerformance {
